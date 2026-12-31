@@ -2,7 +2,15 @@
 <html lang="fil"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sinturon ni Bugdas</title>
-<meta name="claude:search" content="A Filipino New Year online paputok (virtual firecracker) game. Type the bug or problem to leave behind in 2026, choose the blast strength, light a belt of small firecrackers and watch a panicking cartoon bug get blown into fireworks that spell 2027. Funny endings change with the bug typed, the big one sometimes fizzles first, and a link sends a bug to a friend. Night barangay skyline, sound, tap-to-launch fireworks.">
+<meta name="description" content="Isulat ang bug mo ng 2026, sindihan ang mitsa, at panoorin itong sumabog bago mag-2027.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sinturon-ni-bugdas.vercel.app/">
+<meta property="og:title" content="Sinturon ni Bugdas: Sindihan mo na!">
+<meta property="og:description" content="Isulat ang bug mo ng 2026, sindihan ang mitsa, at panoorin itong sumabog bago mag-2027.">
+<meta property="og:image" content="https://sinturon-ni-bugdas.vercel.app/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A Filipino New Year online paputok (virtual firecracker) game. Type the bug or problem to leave behind in 2026, choose the blast strength, light a belt of small firecrackers and watch a panicking cartoon bug get blown into fireworks that spell 2027. Funny endings change with the bug typed, the big one sometimes fizzles first, and a link sends a bug to a friend. Neighbors complain after the blast, a timer counts down to 2027, and a bigger finale plays after midnight. Night barangay skyline, sound, tap-to-launch fireworks.">
 <style>
 :root{color-scheme:dark;--sky:#04232b;--low:#17636a;--red:#c41d1a;--deep:#8d100f;--yel:#ffd22e;--ink:#fff6df}
 *{box-sizing:border-box;min-width:0}
@@ -25,10 +33,10 @@ button{cursor:pointer;touch-action:manipulation}
 <style>
 header{padding:16px 16px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;max-width:1000px;width:100%;margin:auto;z-index:2}
 h1{font-size:clamp(24px,7.3vw,52px);line-height:1;color:var(--yel)}
-header p{margin:6px 0 0}
+header p{margin:6px 0 0;font-variant-numeric:tabular-nums}
 #snd{background:#04232b;border:2px solid var(--ink);border-radius:24px;min-height:44px;padding:0 14px;font:700 15px 'Baloo 2',sans-serif;flex:none}
 </style>
-<header><div><h1>Sinturon ni Bugdas</h1><p>Iwan ang bug mo sa 2026.</p></div>
+<header><div><h1>Sinturon ni Bugdas</h1><p id="cd">Iwan ang bug mo sa 2026.</p></div>
 <button id="snd" aria-pressed="true">Tunog: on</button></header>
 <style>
 #stage{position:relative;display:flex;justify-content:center;align-items:flex-end}
@@ -49,6 +57,9 @@ header p{margin:6px 0 0}
 @keyframes shake{10%{transform:translate(-12px,8px)}25%{transform:translate(11px,-9px)}40%{transform:translate(-9px,-6px)}60%{transform:translate(7px,6px)}80%{transform:translate(-4px,2px)}}
 #say{position:absolute;z-index:4;top:6px;right:calc(50% + 34px);width:max-content;max-width:min(168px,calc(50% - 46px));background:#fff6df;color:#2b0b08;padding:8px 13px;border-radius:16px 16px 4px 16px;font-weight:700;line-height:1.2}
 .gone #say{visibility:hidden}
+#win path{transition:fill .2s}#win .off{fill:#0b3d46}
+#crowd span{position:absolute;z-index:4;bottom:calc(var(--b)*1%);max-width:min(170px,44%);background:#04232b;border:2px solid #ffd98a;color:var(--ink);padding:5px 11px;border-radius:14px;font-weight:700;font-size:15px;line-height:1.2;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.4)}}
 </style>
 <main id="stage">
 <svg id="town" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -77,7 +88,7 @@ header p{margin:6px 0 0}
 <path id="mouth" d="M138 101q14 9 27-3" stroke="#1d3b12" stroke-width="5" fill="none" stroke-linecap="round"/>
 <g id="sweat" fill="#9be8ff"><path d="M100 60q-12 14 0 18 12-4 0-18M204 56q-12 14 0 18 12-4 0-18"/></g></g>
 </svg>
-<div id="say" aria-live="polite">Di mo ako kayang i-fix.</div>
+<div id="say" aria-live="polite">Di mo ako kayang i-fix.</div><div id="crowd" aria-live="polite"></div>
 </main>
 <style>
 #panel{background:var(--red);border-top:8px solid var(--yel);padding:16px max(16px,calc(50vw - 300px)) 14px;z-index:7;position:relative}
@@ -125,7 +136,7 @@ const panic=['Teka! Feature ako, hindi bug!','Gumagana naman sa machine ko!','Ma
 const idle=['Di mo ako kayang i-fix.','2027 na, andito pa rin ako.','Subukan mo munang i-restart.'];
 
 /* bayan */
-$('win').innerHTML=[[30,222],[62,222],[130,222],[218,232],[258,232],[402,226],[440,226],[720,236],[850,238],[905,216],[950,216],[1050,214],[1090,214],[1150,226]].map(([x,y])=>`<path d="M${x} ${y}h20v26h-20z"/>`).join('');
+$('win').innerHTML=[[30,222],[62,222],[130,222],[218,232],[258,232],[402,226],[440,226],[720,236],[850,238],[905,216],[950,216],[1050,214],[1090,214],[1150,226]].map(([x,y],i)=>`<path class="${i%3?'off':''}" d="M${x} ${y}h20v26h-20z"/>`).join('');
 const star=(x,y,r,c)=>`<path d="M${x} ${y-r-22}V${y}" stroke="#03191e" stroke-width="2"/><path fill="${c}" d="M${Array.from({length:10},(_,i)=>{const q=i%2?r*.45:r,a=i*Math.PI/5-Math.PI/2;return (x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}).join('L')}z"/>`;
 $('parol').innerHTML=star(190,164,19,'#ff5a43')+star(570,146,19,'#ff8fbd')+star(990,146,19,'#6fe3d2');
 
@@ -136,6 +147,10 @@ const belts=[...document.querySelectorAll('#belt .b')];let popped=0,plays=0,dud=
 
 /* iba-ibang ending */
 const ends=[
+[/daniel|baltazar/i,'Sir Daniel, pa-Claude Pro naman po diyan.',['SIR','PRO','PLEASE']],
+[/claude|chatgpt|\bai\b/i,'You\'re absolutely right! Sumabog nga.',['SURE!','OPO','TOKENS']],
+[/rembrant/i,'Walang bug si Rembrant. Feature lahat.',['FEATURE','WALA']],
+[/^\W*2026\W*$/,'Salamat sa lahat ng bug, 2026.',['2026','BYE']],
 [/utang|bayad|hulog/i,'Seen 11:59 PM. Bayad na raw, sa langit.',['₱','SEEN','₱']],
 [/\bex\b|paramdam|crush|jowa/i,'Blocked successfully.',['</3','BLOCKED','</3']],
 [/semi-?colon/i,'Nahanap na ang semicolon. Marami pala.',[';']],
@@ -160,8 +175,8 @@ function label(){
 }
 
 /* tunog */
-let ac,master,noise,on=true,hiss;
-function audio(){try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();master=ac.createDynamicsCompressor();const v=ac.createGain();v.gain.value=.9;master.connect(v).connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}if(ac.state==='suspended')ac.resume().catch(()=>{})}catch(e){ac=null}}
+let ac,master,vg,noise,on=true,hiss;
+function audio(){try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();master=ac.createDynamicsCompressor();const v=vg=ac.createGain();v.gain.value=on?.9:0;master.connect(v).connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}if(ac.state==='suspended')ac.resume().catch(()=>{})}catch(e){ac=null}}
 function burst(type,f0,f1,len,vol,delay=0){if(!ac||!on)return;const t=ac.currentTime+delay,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(master);s.start(t,R());s.stop(t+len);return g}
 function tone(f0,f1,len,vol,type='sine',delay=0){if(!ac||!on)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(master);o.start(t);o.stop(t+len)}
 const pop=v=>{burst('lowpass',1800,120,.6,.55*v);tone(130,40,.35,.5*v);for(let i=0;i<7;i++)burst('highpass',3000,5000,.05,.12*v,.25+R()*.6)};
@@ -196,6 +211,25 @@ function frame(ms){
     else{cx.strokeStyle=p.c;cx.lineWidth=p.r;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*.045,p.y-p.vy*.045);cx.stroke()}
     return true});
   cx.globalAlpha=1;ends.forEach(f=>f());requestAnimationFrame(frame)}
+
+/* barangay */
+const yells=['Hoy! Ang ingay!','Yung aso ko, nagtago na!','Sino na namang nag-deploy?!','Natutulog na si Lola!','Isa pa! Isa pa!','Tatawag ako ng barangay!','Yung sinampay ko!','Kuya, may naka-park diyan!'];
+const wins=[...document.querySelectorAll('#win path')];
+const bark=(d=0)=>{for(const t of[0,.22]){tone(420,190,.12,.35,'sawtooth',d+t);burst('bandpass',900,500,.1,.3,d+t)}};
+const alarm=()=>{for(let i=0;i<8;i++)tone(i%2?720:980,i%2?700:960,.2,.07,'square',i*.22)};
+function barangay(){
+  wins.forEach(w=>at(.5+R()*1.6,()=>w.classList.remove('off')));
+  at(1,()=>bark());at(1.7,alarm);at(3.6,()=>bark());
+  const L=[...yells].sort(()=>R()-.5);
+  [['left',12],['right',34],['left',30]].forEach(([side,b],i)=>at(1.1+i*1.25,()=>{const e=document.createElement('span');e.textContent=L[i];e.style[side]='max(12px,calc(50% - 330px))';e.style.setProperty('--b',b);$('crowd').append(e);at(2.6,()=>e.remove())}))}
+
+/* bilang papuntang 2027, sa oras ng nanonood */
+const NY=new Date(2027,0,1).getTime(),bagongTaon=()=>Date.now()>=NY;let bago=bagongTaon();
+function count(){
+  const d=NY-Date.now();
+  if(d<=0){$('cd').textContent='2027 na! Manigong Bagong Taon!';if(!bago){bago=true;for(let i=0;i<14;i++)at(i*.35,()=>rocket(W*(.1+R()*.8),H*(.1+R()*.35)))}return}
+  const t=Math.ceil(d/1000),h=t/3600|0,z=n=>String(n).padStart(2,'0');
+  $('cd').textContent=h>99?'Iwan ang bug mo sa 2026.':`${z(h)}:${z((t/60|0)%60)}:${z(t%60)} na lang, 2027 na!`;setTimeout(count,1000)}
 
 /* mitsa at sabog */
 const fuse=$('fuse');let len=0;
@@ -237,14 +271,17 @@ function kaboom(){
   at(1.4,()=>boomAt(W*.5+40,H*.08,.4));
   for(let i=0;i<1+power*2;i++)at(1.7+i*.28,()=>rocket(W*(.12+R()*.76),H*(.1+R()*.28)));
   const t=2.4+power*.6;
-  at(t,()=>rocket(W/2,top,()=>spell('2027',top,'#ffd22e',4.2)));
+  barangay();
+  const show=(d,w,c,hold)=>at(t+d,()=>rocket(W/2,top,()=>spell(w,top,c,hold)));
+  if(bagongTaon()){show(0,'HAPPY','#ff8fbd',1.7);show(2.2,'NEW YEAR','#6fe3d2',1.7);show(4.4,'2027','#ffd22e',5);for(let i=0;i<16;i++)at(t+.6+i*.55,()=>rocket(W*(i%2?.06+R()*.22:.72+R()*.22),H*(.08+R()*.35)))}
+  else show(0,'2027','#ffd22e',4.2);
   at(t+1,finish);
   for(let i=0;i<power*3;i++)at(t+5+i*.4,()=>rocket(W*(.1+R()*.8),H*(.1+R()*.3)))}
 function finish(){
-  $('bye').textContent=`Paalam, ${name}!`;$('commit').textContent=`git commit -m "fix: pinasabog ang ${name}"`;const e=ending(name);$('end').textContent=e[0];rain(e[1]);
+  $('bye').textContent=`Paalam, ${name}!`;$('commit').textContent=`git commit -m "fix: pinasabog ang ${name}"`;const e=ending(name);$('end').textContent=e[0];at(bagongTaon()?6:0,()=>rain(e[1]));
   $('form').hidden=true;$('done').hidden=false;$('done').focus({preventScroll:true});busy=false}
 function reset(){
-  Q=[];$('done').hidden=true;$('form').hidden=false;document.querySelectorAll('#form button,#form input').forEach(e=>e.disabled=false);$('light').textContent='Sindihan!';
+  Q=[];$('crowd').replaceChildren();wins.forEach((w,i)=>w.classList.toggle('off',i%3>0));$('done').hidden=true;$('form').hidden=false;document.querySelectorAll('#form button,#form input').forEach(e=>e.disabled=false);$('light').textContent='Sindihan!';
   $('stage').classList.add('reset');$('stage').classList.remove('gone','lit');fuse.setAttribute('stroke-dasharray','1 2');
   $('mouth').setAttribute('d','M138 101q14 9 27-3');$('e1').setAttribute('r',7);$('e2').setAttribute('r',7);say(pick(idle));
   $('hint').textContent='';$('ask').textContent='Anong bug ng 2026 ang pasasabugin mo?';popped=0;belts.forEach(e=>e.style.visibility='');$('bugtxt').value='';label();$('bugtxt').focus({preventScroll:true})}
@@ -252,14 +289,14 @@ function reset(){
 $('ideas').innerHTML=ideas.map(t=>`<button type="button">${t}</button>`).join('');
 $('ideas').onclick=e=>{const b=e.target.closest('button');if(b){$('bugtxt').value=b.textContent;label()}};
 $('bugtxt').oninput=label;$('form').onsubmit=e=>{e.preventDefault();light()};$('again').onclick=reset;
-$('snd').onclick=()=>{on=!on;$('snd').textContent='Tunog: '+(on?'on':'off');$('snd').setAttribute('aria-pressed',on);if(!on&&hiss)hiss.gain.cancelScheduledValues(0),hiss.gain.value=0};
+$('snd').onclick=()=>{on=!on;if(vg)vg.gain.value=on?.9:0;$('snd').textContent='Tunog: '+(on?'on':'off');$('snd').setAttribute('aria-pressed',on);if(!on&&hiss)hiss.gain.cancelScheduledValues(0),hiss.gain.value=0};
 /* ipadala: ang bug ay nasa dulo ng link, walang server */
 const hosted=self===top&&/^https?:$/.test(location.protocol);
 const enc=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
 const dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 async function send(){
   if(busy)return;const b=($('done').hidden?$('bugtxt').value.trim():name)||'Bug';
-  if(!hosted){$('hint').textContent='Gagana ang link kapag naka-upload na sa GitHub Pages.';return}
+  if(!hosted){$('hint').textContent='Gagana ang link kapag naka-upload na ang page.';return}
   const url=location.href.split('#')[0]+'#tropa-'+enc(b),text='May ipinadala akong bug sa\'yo. Ikaw na magpasabog!';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Sinturon ni Bugdas',text,url});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+' '+url);$('hint').textContent='Nakopya ang link! I-paste mo na sa tropa.'}catch(e){$('hint').textContent=url}}
@@ -271,7 +308,7 @@ addEventListener('hashchange',fromLink);
 $('app').addEventListener('pointerdown',e=>{if(busy||e.target.closest('#panel,button'))return;audio();rocket(e.clientX,Math.min(e.clientY,H*.55))});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({b:$('bugtxt').value,p:document.querySelector('[name=p]:checked').value}));
 const start=d=>{if(d?.b){$('bugtxt').value=d.b;const r=$('p'+d.p);if(r)r.checked=true;label()}};
-label();if(!fromLink())hot?.ready?hot.ready(start):start(hot?.data);
+label();count();if(!fromLink())hot?.ready?hot.ready(start):start(hot?.data);
 document.fonts?.load('20px "Bowlby One"').catch(()=>{});
 requestAnimationFrame(frame);
 }
